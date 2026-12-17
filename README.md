@@ -16,6 +16,16 @@ It started at a two-hour hackathon at an Anthropic event, and a teammate and I k
 
 [![Autopilot buys a mug in a local demo shop and stops for the PIN before paying](https://raw.githubusercontent.com/SERGDAB/claude-event-autopilot/main/docs/launch/autopilot-checkout.gif)](https://github.com/SERGDAB/claude-event-autopilot)
 
+### [Boligvelgeren](https://pro203-kobolt.github.io/PRO203-Kobolt/) · live prototype, school team project
+
+Pick a new home by clicking on the building itself, then fly in and walk through the rooms. Built with my student team for a property company, with invented homes and prices. More than half of the commits are mine.
+
+I also tested it as an attacker. I wrote [a test proving that apartment data could inject code into the page](https://github.com/PRO203-Kobolt/PRO203-Kobolt/commit/b4c47e2cd9853d2a7c5c3869e43f8ccd33cd1b5a), and then [closed the hole](https://github.com/PRO203-Kobolt/PRO203-Kobolt/commit/79b3c3cbef97cec0cfdf4d9b39921aee8153699f).
+
+`JavaScript` `Supabase` `Blender` `GitHub Actions`
+
+[![The front page of Boligvelgeren: an apartment building by a fjord at dusk](images/boligvelgeren.jpg)](https://pro203-kobolt.github.io/PRO203-Kobolt/)
+
 ### [PokeTorget](https://poketorget.no) · pre-launch, waiting list open
 
 A Norwegian marketplace for trading cards, with live auctions, offers, chat and card scanning, on the web and iOS. I work on it in a small team and most of the backend commits are mine. **[How the auctions stay fair →](projects/poketorget.md)**
