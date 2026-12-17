@@ -1,26 +1,51 @@
-# PokeTorget: auctions that stay fair
+# PokeTorget
 
-[poketorget.no](https://poketorget.no) is a Norwegian marketplace for trading cards, with a website and an iOS app on one shared backend. The site is in pre-launch with a waiting list.
+[poketorget.no](https://poketorget.no) is a Norwegian marketplace for trading cards: auctions, fixed-price sales, offers, chat and card scanning. One Fastify API serves both the website and the iOS app. The waiting list is open and trading hasn't started yet.
 
-**My part:** I work in a small team. Most of the backend commits are mine, and a large share of the website and app, built with AI coding agents. A teammate owns the payment work.
+We're a small team. Most of the backend commits are mine, about half on the website and around 40% on the app. A teammate owns payments.
 
-## The problem
+![The marketplace with five sample listings](../images/poketorget-market.jpg)
 
-In the last seconds of an auction, two people can bid at the same moment, a phone can lose its connection halfway through a bid, and a server can restart just as the auction ends. None of that may produce two winners or a lost bid.
+*Screens on this page come from a local test server with sample listings and made-up users.*
 
-## How it works
+## One bid, start to finish
 
-- **One bid at a time.** The database locks the auction before it reads the clock. The bid, the new price and the event to other users are saved together or not at all.
-- **Safe retries.** Every bid carries its own ID. If the reply is lost, the app sends the same ID again and gets the original result back instead of bidding twice.
-- **No last-second sniping.** A bid in the final two minutes resets the clock to two minutes.
-- **Restarts are harmless.** Closing times live in the database. Several workers can close auctions at once, and each auction can create only one order.
-- **The server decides who you are.** The bidder comes from the verified login, never from what the app sends. Live updates contain no buyer or seller IDs.
-- **Money is whole numbers.** Prices are stored in øre, so there are no rounding errors.
+```mermaid
+sequenceDiagram
+    participant A as Buyer's phone
+    participant S as Fastify API
+    participant P as PostgreSQL
+    participant B as Other buyers
+    A->>S: bid 3 150 kr, request ID
+    S->>S: buyer comes from the verified JWT
+    S->>P: begin, lock the auction row
+    P->>P: read the clock after the lock
+    P->>P: save bid, receipt, price, new end time, event
+    P-->>S: commit
+    S-->>A: receipt
+    P-->>B: new price and time left
+```
 
-## Releases and testing
+**Two bids at once.** The row lock puts them in line. The clock is read after the lock, so a bid that waited past the deadline is rejected even if it arrived in time.
 
-The auction tests run against a real, temporary PostgreSQL database instead of a mock. A new version starts next to the old one and takes over only when it is healthy. Many of my bug fixes begin with a commit that reproduces the fault.
+**A lost reply.** Each bid has a request ID. If the phone never hears back, it sends the same ID again and gets the first answer, not a second bid.
 
-**Stack:** TypeScript, Node.js, Fastify, PostgreSQL, Supabase, React, Vite, Expo, Docker, Cloudflare, GitHub Actions
+**Sniping.** A bid in the last 120 seconds sets the end time to 120 seconds after that bid.
+
+![Two buyers bidding on the same card. The second bid lands with 23 seconds left and the clock goes back to two minutes.](../images/poketorget-auction.webp)
+
+**A server restart.** End times are rows in the database. After a restart, workers look for overdue auctions and claim them with `SKIP LOCKED`. A unique constraint means an auction can only ever create one order.
+
+**Faking another buyer.** The API takes the bidder from the verified login and ignores anything the client says about it. Live updates carry no buyer or seller IDs.
+
+**Rounding.** Prices are integers in øre.
+
+## Tests and releases
+
+The auction tests start a real PostgreSQL 17 on a random temporary folder and throw it away afterwards. No mocks for the locking code, since the locking is what I want to test.
+
+Deploys are blue-green. The new version starts next to the old one and takes over once it's healthy.
+
+**Stack:** TypeScript, Node.js 24, Fastify, PostgreSQL, Supabase, React, Vite, Expo, Docker, Cloudflare, GitHub Actions
 
 [← Back to profile](https://github.com/SERGDAB)

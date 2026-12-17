@@ -1,51 +1,56 @@
 # Sergiusz Dabrowski
 
-Third-year cyber security student in Norway. I build full products, from the database to the browser, and I care most about the parts that must not go wrong: who may do what, two people acting at the same moment, and what an AI agent is allowed to touch.
+I build [PokeTorget](https://poketorget.no), a marketplace for trading cards in Norway. Before that I worked on Styra, a lending protocol on Solana. I'm also a third-year cyber security student.
 
-[LinkedIn](https://www.linkedin.com/in/sergiusz-dabrowski-9221b2296/)
+[poketorget.no](https://poketorget.no) · [LinkedIn](https://www.linkedin.com/in/sergiusz-dabrowski-9221b2296/)
 
-## Selected work
+## PokeTorget
 
-### [Autopilot](https://github.com/SERGDAB/claude-event-autopilot) · open source
+Live auctions, fixed-price sales, offers, chat and card scanning, on the web and iOS. We're a small team. Most of the backend commits are mine, and about half of the ones on the website. The waiting list is open.
 
-Lets AI coding agents such as Claude Code use a real browser without being handed your secrets. In Claude Code, passwords stay in a local vault the model never sees, a purchase waits for your PIN, and a task that worked once can be replayed without the model. It is an early version with no outside security review yet, so it is for test cards only.
+[![Two buyers bidding on the same card. The second bid lands with 23 seconds left and the clock goes back to two minutes.](images/poketorget-auction.webp)](projects/poketorget.md)
 
-It started at a two-hour hackathon at an Anthropic event, and a teammate and I kept building it afterwards. I lead the development, and this is the code to read if you want to see how I work.
+An auction gets hard in its last ten seconds, when two people bid at once and one of them is on bad 4G.
 
-`TypeScript` `Node.js` `Playwright` `MCP`
+- Every bid takes a row lock on the auction, then reads the clock. Two bids in the same millisecond still get an order.
+- The bid, the receipt, the new price and the live event commit in one transaction. A retry sends the same request ID, so a dropped connection can't bid twice.
+- A bid in the last 120 seconds puts the clock back to 120.
+- Closing times live in Postgres. Workers claim finished auctions with `SKIP LOCKED`, and a unique constraint allows one order per auction.
 
-[![Autopilot buys a mug in a local demo shop and stops for the PIN before paying](https://raw.githubusercontent.com/SERGDAB/claude-event-autopilot/main/docs/launch/autopilot-checkout.gif)](https://github.com/SERGDAB/claude-event-autopilot)
+TypeScript, Fastify, PostgreSQL, Supabase, React, Expo. **[How the auctions work →](projects/poketorget.md)**
 
-### [Boligvelgeren](https://pro203-kobolt.github.io/PRO203-Kobolt/) · live prototype, school team project
+## Styra
 
-Pick a new home by clicking on the building itself, then fly in and walk through the rooms. Built with my student team for a property company, with invented homes and prices. More than half of the commits are mine.
+A Solana protocol for borrowing against real-world assets, starting with graded trading cards. The card sits in a vault, its NFT is locked in our program, and a lender pays out USDC. Repay and you get the card back. Miss the deadline and the lender can claim it.
 
-I also tested it as an attacker. I wrote [a test proving that apartment data could inject code into the page](https://github.com/PRO203-Kobolt/PRO203-Kobolt/commit/b4c47e2cd9853d2a7c5c3869e43f8ccd33cd1b5a), and then [closed the hole](https://github.com/PRO203-Kobolt/PRO203-Kobolt/commit/79b3c3cbef97cec0cfdf4d9b39921aee8153699f).
+It went live on mainnet in July 2026 with real USDC, at a small scale: 26 loans funded, 41 refinanced, 20 repaid. Most of the commits on the on-chain program and its services are mine.
 
-`JavaScript` `Supabase` `Blender` `GitHub Actions`
+Rust, Anchor, TypeScript, Next.js. **[The program, and how we attacked it →](projects/styra.md)**
 
-[![The front page of Boligvelgeren: an apartment building by a fjord at dusk](images/boligvelgeren.jpg)](https://pro203-kobolt.github.io/PRO203-Kobolt/)
+## [Autopilot](https://github.com/SERGDAB/claude-event-autopilot)
 
-### [PokeTorget](https://poketorget.no) · pre-launch, waiting list open
+A browser for coding agents like Claude Code. The agent writes `{{vault:shop/password}}` and Autopilot types the real password, so the model never sees it. Before any payment it stops and waits for my PIN.
 
-A Norwegian marketplace for trading cards, with live auctions, offers, chat and card scanning, on the web and iOS. I work on it in a small team and most of the backend commits are mine. **[How the auctions stay fair →](projects/poketorget.md)**
+[![Autopilot buys a mug in a demo shop. The password comes from a local vault, and the payment waits for a PIN.](images/autopilot-demo.webp)](https://github.com/SERGDAB/claude-event-autopilot)
 
-`TypeScript` `Fastify` `PostgreSQL` `Supabase` `React` `Expo`
+It started at a two-hour hackathon at an Anthropic event, and a teammate and I kept going. It's open source, so this is the code to read. It's early and nobody outside has reviewed its security, so use test cards only.
 
-### NFT-backed lending on Solana · tested on devnet
+TypeScript, Playwright, MCP.
 
-Peer-to-peer loans where a graded trading card, held as an NFT, is the collateral. I worked on the on-chain program, the price-quote service and the web app. **[Design and attack tests →](projects/solana-lending.md)**
+## [Boligvelgeren](https://pro203-kobolt.github.io/PRO203-Kobolt/)
 
-`Rust` `Anchor` `TypeScript` `Next.js`
+Click an apartment on the building, fly in and walk around. A school project for a property company, with made-up homes and prices. [Try it in the browser.](https://pro203-kobolt.github.io/PRO203-Kobolt/)
 
-### crawlbox · solo project
+[![Boligvelgeren: an apartment building by a fjord at dusk](images/boligvelgeren.jpg)](https://pro203-kobolt.github.io/PRO203-Kobolt/)
 
-A self-hosted service that lets AI agents read web pages and turns permitted sources into clean training data. It respects robots.txt, requires a stated licence for every source, and checks the licence file of code repositories. **[What I built and measured →](projects/crawlbox.md)**
+I also tried to break it. Apartment data could inject code into the page, so I wrote [a test that proved it](https://github.com/PRO203-Kobolt/PRO203-Kobolt/commit/b4c47e2cd9853d2a7c5c3869e43f8ccd33cd1b5a) and then [the fix](https://github.com/PRO203-Kobolt/PRO203-Kobolt/commit/79b3c3cbef97cec0cfdf4d9b39921aee8153699f).
 
-`Python` `Node.js` `Docker` `MCP`
+## crawlbox
 
-## How I work
+My own scraping and search server for AI agents, running on my laptop. It also builds training data, and refuses any source without a licence it recognises. **[Numbers and limits →](projects/crawlbox.md)**
 
-I use AI coding agents every day. My job is to decide what to build, write down the rules, and prove the result works. That means a failing test before a bug fix, separate reviews of risky code, and plain notes on what has not been checked.
+---
 
-Most of my repositories are private, many of them because they are shared with teammates. The write-ups above explain the engineering, and I am happy to walk through the details in an interview.
+I write code with AI agents every day. Bug fixes start with a failing test, and risky code gets a separate review.
+
+Most of my repos are private because I share them with teammates. Ask and I'll walk you through the code.
