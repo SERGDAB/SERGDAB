@@ -7,9 +7,10 @@ The lending program went live on mainnet in July 2026. Counted from the chain on
 | | |
 |---|---|
 | Loans funded | 26 |
-| Refinanced | 41 |
+| Refinancings | 41 |
 | Repaid | 20 |
-| Claimed by the lender after default | 5 |
+| Claimed by the lender after the deadline | 5 |
+| Still open | 1 |
 | Wallets | 14 |
 
 Loans were small, up to about 235 USDC. An outside audit has to come before anything bigger. The website is offline now.
@@ -18,15 +19,15 @@ We were a small team. Most of the commits on the program and its services are mi
 
 ## How a loan works
 
-**Peer to peer.** The borrower sets the terms and a lender accepts them. The term is fixed and there's no price feed, so a bad day in the market can't liquidate anyone.
+**Peer to peer.** The borrower sets the terms and a lender accepts them. The term is fixed and there's no price feed, so a loan only defaults if it passes its deadline.
 
-**Refinancing.** Another lender can take over on better terms for the borrower. The first lender gets the money back with interest to that second, in the same transaction.
+**Refinancing.** Another lender can take over on better terms for the borrower. The first lender gets the money back plus interest to that second, minus our fee, in the same transaction.
 
 **Renegotiation.** A lender can offer new terms. Nothing changes until the borrower accepts.
 
 **Instant loans.** A vault lends straight away against a price quote. Our quote service signs it with ed25519. The program rebuilds the signature instruction it expects, byte for byte, and refuses anything that differs. A quote only works for the borrower it was made for, and it expires.
 
-## How we attacked it
+## What the tests cover
 
 By 15 July 2026 the program had 100 passing integration tests. They run in LiteSVM against copies of the real NFT programs from mainnet. Some of what they try:
 
@@ -36,9 +37,9 @@ By 15 July 2026 the program had 100 passing integration tests. They run in LiteS
 - act in the exact second a loan expires
 - borrow and repay in one transaction to pull money out of the vault
 
-The test tool got in the way too. My local LiteSVM build rejected valid ed25519 signatures, so I patched it with a pure Rust verifier and added tests that fail if the patch goes missing.
+My LiteSVM build had no ed25519 support, since I'd built it without OpenSSL, so it rejected valid signatures. I patched in a pure Rust verifier and added tests that fail if the patch goes missing.
 
-Loans were in SOL when those tests ran. We moved to USDC right after.
+Loans were in SOL when those 100 tests ran. After the move to USDC we ran refinancing, renegotiation and instant loans end to end on devnet before launch.
 
 **Stack:** Rust, Anchor, TypeScript, Next.js, Node.js, LiteSVM, Docker
 

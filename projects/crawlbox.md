@@ -24,7 +24,7 @@ My own runs on one laptop, 6-7 December 2026:
 
 ## What went wrong
 
-The browser guard and the licence checks passed all their own tests and still had serious holes. A separate AI reviewer told to attack them found those. Now that kind of code always gets one, and anything nobody reviewed is written down.
+The browser guard and the licence checks passed all their own tests and still had serious holes. A separate AI reviewer told to attack them found those. That kind of code now normally gets one, and I write down what nobody reviewed.
 
 **Stack:** Python, Node.js, TypeScript, Docker, MCP
 
